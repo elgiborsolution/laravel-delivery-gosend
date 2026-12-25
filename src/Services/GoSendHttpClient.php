@@ -62,14 +62,14 @@ class GoSendHttpClient implements GoSendClientInterface
 
         $url = rtrim($this->baseUrl(), '/') . '/' . ltrim($uri, '/');
 
-        // For GET requests we pass query string, for others JSON body.
         $http = $this->http
+            ->connectTimeout(min($timeout, 5))
             ->timeout($timeout)
-            ->withHeaders($headers)
-            ->retry($retries, $retrySleep);
+            ->withHeaders($headers);
 
+        // Only GETs are retried: re-sending a booking/cancel could duplicate it.
         if (strtolower($method) === 'get') {
-            $response = $http->get($url, $options['query'] ?? []);
+            $response = $http->retry($retries, $retrySleep, throw: false)->get($url, $options['query'] ?? []);
         } else {
             $response = $http->{$method}($url, $options['body'] ?? []);
         }
@@ -81,7 +81,7 @@ class GoSendHttpClient implements GoSendClientInterface
             );
         }
 
-        return $response->json();
+        return $response->json() ?? [];
     }
 
     public function estimatePrice(string $originLatLong, string $destinationLatLong, int $paymentType = 3): array
@@ -113,9 +113,10 @@ class GoSendHttpClient implements GoSendClientInterface
         $bookingType = Arr::get($response, 'bookingType');
         $storeOrderId = Arr::get($response, 'storeOrderId');
 
-        $delivery = GoSendDelivery::query()->firstOrNew([
-            'store_order_id' => $storeOrderId,
-        ]);
+        // A null storeOrderId must not match (and overwrite) an unrelated row.
+        $delivery = $storeOrderId
+            ? GoSendDelivery::query()->firstOrNew(['store_order_id' => $storeOrderId])
+            : new GoSendDelivery();
 
         $delivery->fill([
             'order_no'     => $orderNo,
