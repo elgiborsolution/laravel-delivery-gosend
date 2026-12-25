@@ -1,10 +1,10 @@
 # Laravel Delivery GoSend
 
 [![PHP Version](https://img.shields.io/badge/PHP-%5E8.2-blue)](#)
-[![Laravel Version](https://img.shields.io/badge/Laravel-%5E10.0-orange)](#)
+[![Laravel Version](https://img.shields.io/badge/Laravel-12%20%7C%2013-orange)](#)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](#)
 
-Integration package for **GoSend** delivery API (Instant & Same Day) for Laravel 10+, designed to support **multi-tenant** usage via **runtime config injection**.
+Integration package for **GoSend** delivery API (Instant & Same Day) for Laravel 12 and 13, designed to support **multi-tenant** usage via **runtime config injection**.
 
 > **Note**: This library is not an official GoSend SDK. It is a community package built around the integration guide.
 
@@ -28,9 +28,9 @@ Integration package for **GoSend** delivery API (Instant & Same Day) for Laravel
 ## Requirements
 
 - PHP `^8.2`
-- Laravel `^10.0`
+- Laravel `^12.0|^13.0`
 - ext-json
-- `guzzlehttp/guzzle` `^7.0|^8.0`
+- `guzzlehttp/guzzle` `^7.8`
 
 ---
 
@@ -94,6 +94,10 @@ GOSEND_PRODUCTION_PASS_KEY=your-prod-pass-key
 ],
 ```
 
+- `timeout` is the total request timeout in seconds (connect timeout is `min(timeout, 5)`).
+- `retries` applies to **GET calls only** (status, price estimate). Booking creation and
+  cancellation are never retried, because re-sending them can create duplicate bookings.
+
 ### Routes & Webhook
 
 ```php
@@ -104,7 +108,7 @@ GOSEND_PRODUCTION_PASS_KEY=your-prod-pass-key
 ],
 
 'webhook' => [
-    'token_header' => env('GOSEND_WEBHOOK_TOKEN_HEADER', 'X-Callback-Token'),
+    'token_header' => env('GOSEND_WEBHOOK_TOKEN_HEADER', 'authorization'),
     'token' => env('GOSEND_WEBHOOK_TOKEN'),
     'route_name' => 'gosend.webhook',
 ],
@@ -117,6 +121,37 @@ GOSEND_WEBHOOK_TOKEN=some-random-secret
 ```
 
 You must register this token & webhook URL with GoSend.
+
+### Routes & permissions
+
+| Method | URI | Middleware | Auth |
+|---|---|---|---|
+| POST | `/{prefix}/webhook` (`gosend.webhook`) | `gosend.routes.middleware` (default `['api']`) | Shared token in `gosend.webhook.token_header` |
+
+The package ships **only** the webhook route, so it defines no permissions. Booking,
+status and cancel are PHP APIs (`GoSend` facade / `GoSendClientInterface`). If your app
+exposes them over HTTP, guard those routes yourself, using the `Module.Resource.Action`
+naming, e.g. `GoSend.Bookings.Create`, `GoSend.Bookings.View`, `GoSend.Bookings.Cancel`:
+
+```php
+Route::middleware(['api', 'auth:api', 'can:GoSend.Bookings.Create'])
+    ->post('/orders/{order}/delivery', [OrderDeliveryController::class, 'createForOrder']);
+```
+
+```bash
+php artisan authentication:sync-permissions GoSend.Bookings.Create GoSend.Bookings.View GoSend.Bookings.Cancel
+```
+
+### Security notes
+
+- The webhook rejects every request (401) when `GOSEND_WEBHOOK_TOKEN` is empty, and compares
+  the received header with `hash_equals` (timing-safe) **before** dispatching any job or event.
+  Use a long random token (e.g. `php artisan tinker --execute="echo Str::random(48);"`).
+- Replayed or out-of-order callbacks (an `event_date` older than the stored `last_event_at`,
+  the same event again, or a callback without `event_date` once one is stored) are ignored, so `GoSendStatusUpdated` is not fired twice for them.
+- Credentials (`Client-ID`, `Pass-Key`) are sent as headers only and never logged by the package.
+  `raw_request` / `raw_response` / `raw_webhook` columns contain customer names, phones and
+  addresses: treat the table as personal data.
 
 ---
 
@@ -425,15 +460,27 @@ composer install
 composer test
 ```
 
-This will run the provided Pest tests using `orchestra/testbench`.
+This runs the Pest suite using `orchestra/testbench`.
 
 ---
 
 ## Changelog
 
-All notable changes to this project will be documented here.
+See [CHANGELOG.md](CHANGELOG.md).
 
-- `v0.1.0` – Initial release (GoSend booking, status, cancel, estimate, webhook, event, runtime multi-tenant config support).
+---
+
+## Upgrading
+
+### To 2.0
+
+- Requires Laravel 12 or 13 (Laravel 10/11 support dropped).
+- `POST`/`PUT` calls (`createBooking`, `cancelBooking`) are no longer retried on failure.
+  If you relied on that, retry only after confirming via `getStatusByStoreOrderId()` that
+  the booking does not exist.
+- The webhook ignores stale/duplicate events; listeners that expected every callback must
+  not rely on duplicates.
+- `GOSEND_WEBHOOK_TOKEN` must be set, otherwise all webhook calls return 401 (unchanged, now documented).
 
 ---
 
@@ -441,12 +488,3 @@ All notable changes to this project will be documented here.
 
 This package is open-sourced software licensed under the **Apache-2.0** license.
 
----
-
-## Sponsor / Donation (Optional)
-
-If this package saves you development time, you can support the maintainer:
-
-- {{your-donation-link-here}}
-
-Thank you! 🙏

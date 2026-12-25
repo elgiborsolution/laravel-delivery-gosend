@@ -56,6 +56,21 @@ class ProcessWebhook implements ShouldQueue
             return;
         }
 
+        $eventDate = Arr::get($this->payload, 'event_date');
+        // Second precision: the last_event_at column stores whole seconds.
+        $eventAt = is_numeric($eventDate) ? Carbon::createFromTimestampMs($eventDate)->startOfSecond() : null;
+        $eventType = Arr::get($this->payload, 'type');
+
+        // Ignore replayed / out-of-order callbacks so an old status can't overwrite a newer one.
+        // A callback without event_date counts as the oldest possible event.
+        if ($delivery->last_event_at && (
+            ! $eventAt
+            || $eventAt->lt($delivery->last_event_at)
+            || ($eventAt->eq($delivery->last_event_at) && $eventType === $delivery->last_event_type)
+        )) {
+            return;
+        }
+
         $status = Arr::get($this->payload, 'status')
             ?? Arr::get($this->payload, 'booking_status');
 
@@ -72,12 +87,10 @@ class ProcessWebhook implements ShouldQueue
 
         $delivery->raw_webhook = $this->payload;
 
-        $delivery->last_event_type = Arr::get($this->payload, 'type');
+        $delivery->last_event_type = $eventType;
 
-        $eventDate = Arr::get($this->payload, 'event_date');
-        if ($eventDate) {
-            // event_date is in milliseconds since epoch
-            $delivery->last_event_at = Carbon::createFromTimestampMs($eventDate);
+        if ($eventAt) {
+            $delivery->last_event_at = $eventAt;
         }
 
         $delivery->save();

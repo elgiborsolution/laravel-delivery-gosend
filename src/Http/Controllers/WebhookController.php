@@ -14,9 +14,9 @@ class WebhookController extends Controller
         $tokenHeader = config('gosend.webhook.token_header', 'X-Callback-Token');
         $expectedToken = config('gosend.webhook.token');
 
-        $receivedToken = $request->header($tokenHeader);
+        $receivedToken = (string) $request->header($tokenHeader, '');
 
-        if (! $expectedToken || $receivedToken !== $expectedToken) {
+        if (! is_string($expectedToken) || $expectedToken === '' || ! hash_equals($expectedToken, $receivedToken)) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
