@@ -62,8 +62,10 @@ class ProcessWebhook implements ShouldQueue
         $eventType = Arr::get($this->payload, 'type');
 
         // Ignore replayed / out-of-order callbacks so an old status can't overwrite a newer one.
-        if ($eventAt && $delivery->last_event_at && (
-            $eventAt->lt($delivery->last_event_at)
+        // A callback without event_date counts as the oldest possible event.
+        if ($delivery->last_event_at && (
+            ! $eventAt
+            || $eventAt->lt($delivery->last_event_at)
             || ($eventAt->eq($delivery->last_event_at) && $eventType === $delivery->last_event_type)
         )) {
             return;

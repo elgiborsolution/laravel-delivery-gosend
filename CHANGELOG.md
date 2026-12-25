@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Security
 - Webhook token is compared timing-safe (`hash_equals`); empty/unset token rejects all calls.
-- Replayed or out-of-order webhook callbacks are ignored (no status rollback, no duplicate event).
+- Replayed or out-of-order webhook callbacks are ignored (no status rollback, no duplicate event); a callback without `event_date` counts as oldest.
 
 ### Fixed
 - `createBooking` and `cancelBooking` are no longer retried (non-idempotent); only GETs retry.

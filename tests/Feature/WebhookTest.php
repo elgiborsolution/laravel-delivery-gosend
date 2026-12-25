@@ -53,3 +53,15 @@ it('ignores replayed and out-of-order callbacks', function () {
     expect(GoSendDelivery::first()->status)->toBe('delivered');
     Event::assertDispatchedTimes(GoSendStatusUpdated::class, 1);
 });
+
+it('treats a callback without event_date as oldest and never overrides a newer status', function () {
+    $h = ['Authorization' => 'secret-token'];
+    $this->postJson('/gosend/webhook', webhook(['type' => 'COMPLETED', 'status' => 'delivered', 'event_date' => 1648542999000]), $h)->assertOk();
+
+    $undated = webhook(['type' => 'DRIVER_FOUND', 'status' => 'confirmed']);
+    unset($undated['event_date']);
+    $this->postJson('/gosend/webhook', $undated, $h)->assertOk();
+
+    expect(GoSendDelivery::first()->status)->toBe('delivered');
+    Event::assertDispatchedTimes(GoSendStatusUpdated::class, 1);
+});
