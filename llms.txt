@@ -11,6 +11,7 @@
 - [README](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/README.md): install, config, multi-tenant usage, webhook flow, security notes
 - [AGENTS.md](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/AGENTS.md): API, config, events, invariants for developers and agents
 - [CHANGELOG](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/CHANGELOG.md)
+- [OpenAPI](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/docs/openapi.json): OpenAPI 3.1 spec of the webhook route with request/response schemas and its token header (`x-signature-header`)
 - [Config file](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/config/gosend.php)
 
 ## Optional

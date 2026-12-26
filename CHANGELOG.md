@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-26
+
+### Added
+- `docs/openapi.json`: OpenAPI 3.1 spec of the webhook route (request body fields, responses, token header in `x-signature-header`), generated with dedoc/scramble (dev dependency, pinned `0.13.55`).
+- `composer openapi` regenerates the spec; `composer openapi:check` fails when it is stale (run in CI on PHP 8.4/Laravel 13).
+- PHPDoc and `#[BodyParameter]` attributes on `WebhookController::handle` describing the callback payload; attributes are inert at runtime (no behaviour change).
+
 ## [2.0.3] - 2026-12-26
 
 ### Fixed

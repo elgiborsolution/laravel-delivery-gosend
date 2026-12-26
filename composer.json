@@ -26,6 +26,7 @@
         "guzzlehttp/guzzle": "^7.8"
     },
     "require-dev": {
+        "dedoc/scramble": "0.13.55",
         "orchestra/testbench": "^10.0|^11.0",
         "pestphp/pest": "^3.0|^4.0",
         "pestphp/pest-plugin-laravel": "^3.0|^4.0"
@@ -51,7 +52,13 @@
         }
     },
     "scripts": {
-        "test": "vendor/bin/pest"
+        "test": "vendor/bin/pest",
+        "openapi": "php tools/openapi.php",
+        "openapi:check": "php tools/openapi.php --check"
+    },
+    "scripts-descriptions": {
+        "openapi": "Regenerate docs/openapi.json",
+        "openapi:check": "Fail if docs/openapi.json is out of date"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,

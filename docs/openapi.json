@@ -1,0 +1,138 @@
+{
+    "info": {
+        "description": "Integrasi dengan API GoSend untuk pengiriman barang",
+        "title": "elgibor-solution/laravel-delivery-gosend",
+        "version": "2.x"
+    },
+    "openapi": "3.1.2",
+    "paths": {
+        "/gosend/webhook": {
+            "post": {
+                "description": "The token header (`gosend.webhook.token_header`, default `Authorization`) must equal `gosend.webhook.token`\n(timing-safe; 401 when it differs or no token is configured). The payload is queued for `ProcessWebhook`,\nwhich updates the matching `gosend_deliveries` row (looked up by `booking_id`, else `entity_id`), ignores\nstale or duplicate events and fires `GoSendStatusUpdated`. Unknown orders are ignored.\n\nWebhook: unauthenticated, verified by the `Authorization` signature header.",
+                "operationId": "gosend.webhook",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Authorization",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "booking_id": {
+                                        "description": "GoSend order number (matched against `order_no`).",
+                                        "examples": [
+                                            "GK-11-117385"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "booking_status": {
+                                        "description": "Fallback status when `status` is absent.",
+                                        "type": "string"
+                                    },
+                                    "booking_type": {
+                                        "description": "e.g. `instant`.",
+                                        "type": "string"
+                                    },
+                                    "driver_name": {
+                                        "type": "string"
+                                    },
+                                    "driver_phone": {
+                                        "type": "string"
+                                    },
+                                    "driver_phone2": {
+                                        "type": "string"
+                                    },
+                                    "driver_phone3": {
+                                        "type": "string"
+                                    },
+                                    "entity_id": {
+                                        "description": "Fallback order number when `booking_id` is absent.",
+                                        "type": "string"
+                                    },
+                                    "event_date": {
+                                        "description": "Event time in Unix milliseconds; older events than the stored one are ignored.",
+                                        "type": "integer"
+                                    },
+                                    "live_tracking_url": {
+                                        "type": "string"
+                                    },
+                                    "price": {
+                                        "type": "number"
+                                    },
+                                    "receiver_name": {
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "description": "Booking status, e.g. `no_driver`.",
+                                        "type": "string"
+                                    },
+                                    "total_distance_in_kms": {
+                                        "type": "number"
+                                    },
+                                    "type": {
+                                        "description": "Event type, e.g. `DRIVER_NOT_FOUND`.",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "const": "ok",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "const": "Unauthorized",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                },
+                "security": [],
+                "summary": "Receive a GoSend booking status callback",
+                "tags": [
+                    "Webhook"
+                ],
+                "x-signature-header": "Authorization"
+            }
+        }
+    }
+}

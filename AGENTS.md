@@ -35,7 +35,7 @@ php artisan migrate
   `raw_request` / `raw_response` / `raw_webhook` (array casts), `order_*_at`, `last_event_type`, `last_event_at`.
 - `ESolution\GoSend\Jobs\ProcessWebhook` — queued job applying a webhook payload.
 
-Routes (when `gosend.routes.enabled`):
+Routes (when `gosend.routes.enabled`; OpenAPI 3.1 spec in `docs/openapi.json`):
 
 | Method | Path | Ability | Purpose |
 |---|---|---|---|
@@ -91,5 +91,6 @@ configured token header and use `Queue::fake()` or `Event::fake([GoSendStatusUpd
 
 - `composer install`, `composer test` (Pest + Orchestra Testbench). Tests in `tests/Feature`.
 - `composer validate --strict`, `composer audit`.
+- `composer openapi` regenerates `docs/openapi.json` (dedoc/scramble via Testbench, `tools/openapi.php`); `composer openapi:check` fails if it is stale (CI, PHP 8.4/Laravel 13 cell). Rerun after changing routes, controllers, validation rules or models.
 - CI (`.github/workflows/ci.yml`): PHP 8.3/Laravel 12, PHP 8.4/Laravel 13.
 - CHANGELOG.md (Keep a Changelog) entry per release; SemVer; git tags without prefix (`2.0.1`).
