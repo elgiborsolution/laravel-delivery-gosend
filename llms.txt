@@ -1,0 +1,19 @@
+# elgibor-solution/laravel-delivery-gosend
+
+> Laravel package for the GoSend (Gojek) delivery API: create bookings, check status, cancel, estimate price, with per-tenant credentials via `withConfig()`. Bookings are stored in `gosend_deliveries`; a token-checked webhook (`POST /gosend/webhook`) updates them through a queued job and fires `GoSendStatusUpdated`, ignoring stale or replayed callbacks.
+
+- Facade `GoSend` / contract `ESolution\GoSend\Contracts\GoSendClientInterface`.
+- No permissions (only route is the token-authenticated webhook).
+- Publish tags: `gosend-config`, `gosend-migrations` (migrations are also auto-loaded).
+
+## Docs
+
+- [README](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/README.md): install, config, multi-tenant usage, webhook flow, security notes
+- [AGENTS.md](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/AGENTS.md): API, config, events, invariants for developers and agents
+- [CHANGELOG](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/CHANGELOG.md)
+- [Config file](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/config/gosend.php)
+
+## Optional
+
+- [Migration](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/database/migrations/2025_01_01_000000_create_gosend_deliveries_table.php)
+- [License](https://github.com/elgiborsolution/laravel-delivery-gosend/blob/main/LICENSE)
