@@ -461,6 +461,47 @@ class RefreshGoSendStatus implements ShouldQueue
 
 ## Testing
 
+### Testing your app (fakes)
+
+`ESolution\GoSend\Testing` ships with the package (no dev dependency needed, never active unless you call it):
+
+```php
+use ESolution\GoSend\Facades\GoSend;
+use ESolution\GoSend\Models\GoSendDelivery;
+use ESolution\GoSend\Testing\{GoSendFake, GoSendWebhook};
+
+it('books and tracks a delivery', function () {
+    $fake = GoSendFake::fake();                       // stubs GoSend hosts, sets a test webhook token
+    $delivery = GoSend::createBooking($payload);      // real client runs, row persisted
+    $fake->assertBookingCreated(fn (array $p) => $p['routes'][0]['storeOrderId'] === 'INV-1');
+
+    GoSendWebhook::delivered($delivery)->send($this)->assertOk();
+    expect($delivery->fresh()->status)->toBe('delivered');
+});
+```
+
+The webhook only queues `ProcessWebhook`: the `fresh()->status` check needs `QUEUE_CONNECTION=sync` in tests
+(Laravel's default `phpunit.xml`). With `Queue::fake()` assert `Queue::assertPushed(ProcessWebhook::class)` instead.
+
+- `GoSendFake::fake(array $overrides = [])` registers `Http::fake` stubs for the GoSend hosts in `gosend.base_urls`
+  only (price, booking, status, cancel) with realistic success bodies, so the real client, persistence and retry rules run.
+  It composes with your own `Http::fake` for other hosts. It also sets `gosend.webhook.token` to a random test value
+  (override with `['webhook_token' => '...']`), fills empty credentials, and rebuilds the client singleton.
+  `$overrides` merges fields into a success body: `GoSendFake::fake(['status' => ['status' => 'delivered']])`.
+- `->failNext('booking'|'status'|'cancel'|'price', 422 | new ConnectionException(...))` makes the next call fail
+  (for the retried GETs `price`/`status`, every retry attempt fails, using `gosend.http.retries`). `fake()` throws a
+  `LogicException` outside the `testing` environment.
+- Assertions: `assertBookingCreated(fn ($payload, $request) => ...)`, `assertPriceEstimated(fn ($query) => ...)`,
+  `assertStatusChecked($orderNoOrStoreOrderId)`, `assertBookingCancelled($orderNo)`, `assertSentCount($n, $operation)`,
+  `assertNothingSent()`.
+- `GoSendWebhook::confirmed|driverFound|pickedUp|delivered|cancelled|noDriver($deliveryOrOrderNo, $extra)` or
+  `::event($delivery, $type, $status)` builds a callback with the configured token header; `->at($time)` sets
+  `event_date`, `->withToken('wrong')` / `->withoutToken()` for rejection tests, `->toRequest()` returns
+  `[method, uri, body, headers]`, `->send($this)` posts it through your TestCase.
+- `GoSendDelivery::factory()` (states `delivered()`, `cancelled()`, `status($s)`) creates booked deliveries without Faker.
+
+### Package tests
+
 Install dev dependencies and run tests:
 
 ```bash

@@ -2,6 +2,7 @@
 
 namespace ESolution\GoSend\Models;
 
+use ESolution\GoSend\Database\Factories\GoSendDeliveryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -47,4 +48,9 @@ class GoSendDelivery extends Model
         'order_closed_at'       => 'datetime',
         'last_event_at'         => 'datetime',
     ];
+
+    protected static function newFactory(): GoSendDeliveryFactory
+    {
+        return GoSendDeliveryFactory::new();
+    }
 }
