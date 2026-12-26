@@ -2,7 +2,7 @@
     "info": {
         "description": "Integrasi dengan API GoSend untuk pengiriman barang",
         "title": "elgibor-solution/laravel-delivery-gosend",
-        "version": "2.x"
+        "version": "3.x"
     },
     "openapi": "3.1.2",
     "paths": {

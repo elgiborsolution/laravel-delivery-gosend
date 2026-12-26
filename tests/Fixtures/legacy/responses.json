@@ -1,0 +1,14 @@
+{
+    "webhook_401_missing_token": {
+        "status": 401,
+        "body": "{\"message\":\"Unauthorized\"}"
+    },
+    "webhook_401_wrong_token": {
+        "status": 401,
+        "body": "{\"message\":\"Unauthorized\"}"
+    },
+    "webhook_200": {
+        "status": 200,
+        "body": "{\"message\":\"ok\"}"
+    }
+}

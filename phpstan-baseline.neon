@@ -1,0 +1,175 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$booking_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$driver_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$driver_phone\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$driver_phone2\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$driver_phone3\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$last_event_at\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$last_event_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$live_tracking_url\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$raw_webhook\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$receiver_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$total_distance_in_kms\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Jobs/ProcessWebhook.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$booking_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$driver_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$driver_phone\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$live_tracking_url\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$order_arrived_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$order_closed_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$order_created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$order_dispatched_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$raw_response\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$receiver_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$total_distance_in_kms\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/GoSendHttpClient.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: src/Testing/GoSendFake.php
+
+		-
+			message: '#^Access to an undefined property ESolution\\GoSend\\Models\\GoSendDelivery\:\:\$order_no\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Testing/GoSendWebhook.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: src/Testing/GoSendWebhook.php
