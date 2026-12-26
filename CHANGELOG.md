@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-26
+
+### Fixed
+- Webhook ordering check was off by the app's UTC offset when `APP_TIMEZONE` is not UTC (`event_date` was stored as UTC wall-clock and read back in the app timezone), so stale callbacks could overwrite a newer status or valid ones be ignored. `last_event_at` is now stored in the app timezone and compared as an absolute instant. Rows written by 2.0.0 on a non-UTC app keep the shifted value until their next callback.
+- Webhook status updates now run in a transaction with `lockForUpdate` on the delivery row, so concurrent callbacks for one order are applied in order; `GoSendStatusUpdated` fires once, after commit.
+
 ## [2.0.0] - 2026-12-25
 
 ### Security
