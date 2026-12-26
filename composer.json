@@ -75,11 +75,5 @@
             "pestphp/pest-plugin": true
         },
         "sort-packages": true
-    },
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/elgiborsolution/laravel-support"
-        }
-    ]
+    }
 }
