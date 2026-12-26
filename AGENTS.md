@@ -82,7 +82,8 @@ Use the shipped fakes in `ESolution\GoSend\Testing` (no network, real client cod
   `::event($delivery, $type, $status, $extra)`; `->at(DateTimeInterface|int $ms)`, `->with(array)`, `->withToken(string)`,
   `->withoutToken()`, `->toRequest(): array{method,uri,body,headers}`, `->send($testCase): TestResponse`.
 - `GoSendDelivery::factory()` (states `delivered()`, `cancelled()`, `status()`), no Faker dependency.
-The webhook job runs inline on the `sync` queue; combine with `Event::fake([GoSendStatusUpdated::class])`.
+`fake()` throws `LogicException` outside the `testing` env. `failNext` on GETs fails every retry attempt (`gosend.http.retries`).
+The webhook only queues `ProcessWebhook`: status assertions after `send()` need the `sync` queue; combine with `Event::fake([GoSendStatusUpdated::class])`.
 Example: README "Testing your app (fakes)". The package's own `tests/Feature/TestingFakesTest.php` uses them.
 
 ## Invariants (do not break)

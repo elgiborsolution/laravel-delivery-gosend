@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   realistic responses, `failNext()`, and intent-named assertions; sets a generated webhook token.
 - `ESolution\GoSend\Testing\GoSendWebhook`: builds token-authenticated booking-event callbacks (`toRequest()`, `send()`).
 - `GoSendDelivery::factory()` (`GoSendDeliveryFactory`, no Faker dependency).
+- `GoSendFake::fake()` refuses to run outside the `testing` environment; `failNext()` on retried GETs (price, status) fails every attempt so the error surfaces.
 
 ## [2.1.0] - 2026-12-26
 

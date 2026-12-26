@@ -113,3 +113,29 @@ it('builds rejected webhooks for wrong or missing tokens and stale events', func
     expect($delivery->fresh()->status)->toBe('delivered');
     Event::assertNotDispatched(GoSendStatusUpdated::class);
 });
+
+it('surfaces a status failure despite GET retries, then recovers', function () {
+    $fake = GoSendFake::fake()->failNext('status', 503);
+
+    expect(fn () => GoSend::getStatusByOrderNo('GK-11-1'))->toThrow(GoSendException::class);
+    $fake->assertSentCount((int) config('gosend.http.retries'), 'status');
+
+    expect(GoSend::getStatusByOrderNo('GK-11-1'))->toMatchArray(['status' => 'confirmed']);
+});
+
+it('matches status ids exactly as the client encodes them', function () {
+    $fake = GoSendFake::fake();
+
+    expect(GoSend::getStatusByStoreOrderId('INV 1/A+B'))->toMatchArray(['storeOrderId' => 'INV 1/A+B']);
+    $fake->assertStatusChecked('INV 1/A+B');
+});
+
+it('refuses to run outside tests', function () {
+    $this->app['env'] = 'production';
+
+    try {
+        expect(fn () => GoSendFake::fake())->toThrow(LogicException::class, 'GoSendFake can only be used in tests.');
+    } finally {
+        $this->app['env'] = 'testing'; // teardown migrations would prompt for confirmation in production
+    }
+});

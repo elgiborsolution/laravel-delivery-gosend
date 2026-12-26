@@ -480,12 +480,17 @@ it('books and tracks a delivery', function () {
 });
 ```
 
+The webhook only queues `ProcessWebhook`: the `fresh()->status` check needs `QUEUE_CONNECTION=sync` in tests
+(Laravel's default `phpunit.xml`). With `Queue::fake()` assert `Queue::assertPushed(ProcessWebhook::class)` instead.
+
 - `GoSendFake::fake(array $overrides = [])` registers `Http::fake` stubs for the GoSend hosts in `gosend.base_urls`
   only (price, booking, status, cancel) with realistic success bodies, so the real client, persistence and retry rules run.
   It composes with your own `Http::fake` for other hosts. It also sets `gosend.webhook.token` to a random test value
   (override with `['webhook_token' => '...']`), fills empty credentials, and rebuilds the client singleton.
   `$overrides` merges fields into a success body: `GoSendFake::fake(['status' => ['status' => 'delivered']])`.
-- `->failNext('booking'|'status'|'cancel'|'price', 422 | new ConnectionException(...))` makes the next call fail.
+- `->failNext('booking'|'status'|'cancel'|'price', 422 | new ConnectionException(...))` makes the next call fail
+  (for the retried GETs `price`/`status`, every retry attempt fails, using `gosend.http.retries`). `fake()` throws a
+  `LogicException` outside the `testing` environment.
 - Assertions: `assertBookingCreated(fn ($payload, $request) => ...)`, `assertPriceEstimated(fn ($query) => ...)`,
   `assertStatusChecked($orderNoOrStoreOrderId)`, `assertBookingCancelled($orderNo)`, `assertSentCount($n, $operation)`,
   `assertNothingSent()`.

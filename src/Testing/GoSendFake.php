@@ -39,6 +39,8 @@ class GoSendFake
 
     public static function fake(array $overrides = []): static
     {
+        if (! app()->runningUnitTests() && ! app()->environment('testing')) throw new \LogicException('GoSendFake can only be used in tests.');
+
         $fake = new static($overrides);
 
         $env = config('gosend.environment', 'staging');
@@ -66,7 +68,12 @@ class GoSendFake
             throw new \InvalidArgumentException("Unknown GoSend operation [$operation].");
         }
 
-        $this->failures[$operation][] = [$statusOrException, $body];
+        // GETs (price, status) are retried by the client: fail every attempt so the failure surfaces.
+        // shortcut: uses the global gosend.http.retries, not a withConfig() override; queue more failNext calls if you override it.
+        $attempts = in_array($operation, ['price', 'status'], true) ? max(1, (int) config('gosend.http.retries', 2)) : 1;
+        for ($i = 0; $i < $attempts; $i++) {
+            $this->failures[$operation][] = [$statusOrException, $body];
+        }
 
         return $this;
     }
@@ -88,11 +95,11 @@ class GoSendFake
         return $this->assertOperation('price', $callback, 'No matching GoSend price estimate was requested.');
     }
 
-    /** @param  null|string  $orderNoOrStoreOrderId  matches the id in the status URL */
+    /** @param  null|string  $orderNoOrStoreOrderId  matches the id in the status URL (urlencode()d, as the client sends it) */
     public function assertStatusChecked(?string $orderNoOrStoreOrderId = null): static
     {
         return $this->assertOperation('status', $orderNoOrStoreOrderId === null ? null
-            : fn ($p, Request $r) => Str::afterLast(parse_url($r->url(), PHP_URL_PATH), '/') === rawurlencode($orderNoOrStoreOrderId),
+            : fn ($p, Request $r) => Str::afterLast(parse_url($r->url(), PHP_URL_PATH), '/') === urlencode($orderNoOrStoreOrderId),
             'No matching GoSend status request was sent.');
     }
 
@@ -170,7 +177,7 @@ class GoSendFake
                 return ['id' => $id, 'orderNo' => $orderNo, 'bookingType' => 'Instant', 'storeOrderId' => $storeOrderId];
 
             case 'status':
-                $id = rawurldecode(Str::afterLast(parse_url($request->url(), PHP_URL_PATH), '/'));
+                $id = urldecode(Str::afterLast(parse_url($request->url(), PHP_URL_PATH), '/'));
                 $byStore = str_contains($request->url(), '/storeOrderId/');
                 $orderNo = $byStore ? (array_search($id, $this->bookings, true) ?: 'GK-11-'.$this->sequence) : $id;
 
