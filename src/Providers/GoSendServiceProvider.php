@@ -29,12 +29,10 @@ class GoSendServiceProvider extends ServiceProvider
             __DIR__ . '/../../config/gosend.php' => config_path('gosend.php'),
         ], 'gosend-config');
 
-        if (! class_exists('CreateGosendDeliveriesTable')) {
-            $this->publishes([
-                __DIR__ . '/../../database/migrations/2025_01_01_000000_create_gosend_deliveries_table.php' =>
-                database_path('migrations/' . date('Y_m_d_His') . '_create_gosend_deliveries_table.php'),
-            ], 'gosend-migrations');
-        }
+        $this->publishes([
+            __DIR__ . '/../../database/migrations/2025_01_01_000000_create_gosend_deliveries_table.php' =>
+            database_path('migrations/' . date('Y_m_d_His') . '_create_gosend_deliveries_table.php'),
+        ], 'gosend-migrations');
 
         $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
 

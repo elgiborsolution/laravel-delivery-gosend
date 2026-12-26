@@ -4,10 +4,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateGosendDeliveriesTable extends Migration
+return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('gosend_deliveries')) {
+            return; // already created by a published or auto-loaded copy
+        }
+
         Schema::create('gosend_deliveries', function (Blueprint $table) {
             $table->bigIncrements('id');
 
@@ -59,4 +63,4 @@ class CreateGosendDeliveriesTable extends Migration
     {
         Schema::dropIfExists('gosend_deliveries');
     }
-}
+};

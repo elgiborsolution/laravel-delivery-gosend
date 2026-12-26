@@ -14,8 +14,8 @@ php artisan migrate
 - Provider `ESolution\GoSend\Providers\GoSendServiceProvider` and facade alias `GoSend` are auto-discovered.
 - Publish tags: `gosend-config`, `gosend-migrations`.
 - Migrations are **auto-loaded** (`loadMigrationsFrom`); `php artisan migrate` creates `gosend_deliveries`
-  without publishing. `gosend-migrations` publishes a copy; the migration is a named class
-  (`CreateGosendDeliveriesTable`), so do not keep both the published copy and the auto-loaded one.
+  without publishing. `gosend-migrations` publishes a copy (new timestamped filename). The migration is an
+  anonymous class and `up()` skips when the table exists, so a published copy and the auto-loaded one coexist.
 - Required env: `GOSEND_ENV` (`staging`|`production`), `GOSEND_<ENV>_CLIENT_ID`, `GOSEND_<ENV>_PASS_KEY`,
   `GOSEND_WEBHOOK_TOKEN` (webhook returns 401 for every call while empty).
 
@@ -84,6 +84,7 @@ configured token header and use `Queue::fake()` or `Event::fake([GoSendStatusUpd
 - Outbound HTTP always has timeouts. Credentials are headers only and never logged.
 - `raw_*` columns hold personal data (names, phones, addresses).
 - Released migrations are immutable: schema changes go in a new migration with rerun-safe guards.
+- Migrations are anonymous classes (`return new class extends Migration`), never named classes.
 
 ## Working on this repo
 

@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.3] - 2026-12-26
+
+### Fixed
+- The `gosend_deliveries` migration is now an anonymous class and `up()` skips when the table already exists. Before, an app that published the migration (`gosend-migrations`) while the package also auto-loads it hit a fatal "Cannot redeclare class CreateGosendDeliveriesTable" on `php artisan migrate`. Schema is unchanged; the package migration filename is unchanged.
+- `gosend-migrations` is always registered (the `class_exists('CreateGosendDeliveriesTable')` check is gone).
+
+### Upgrading
+- Apps that already published the old named-class copy: no conflict with the package any more. On an already-migrated database nothing runs. On a fresh database the package migration (dated `2025_01_01`) creates the table first, so an old published copy without a `hasTable` guard would then fail with "table already exists": delete the published copy (the package auto-loads the migration) or re-publish it.
+
 ## [2.0.2] - 2026-12-26
 
 ### Added
