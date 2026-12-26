@@ -29,7 +29,7 @@ Integration package for **GoSend** delivery API (Instant & Same Day) for Laravel
 
 - PHP `^8.3`
 - Laravel `^12.0|^13.0`
-- `elgibor-solution/laravel-support` `^1.0` (installed automatically)
+- `elgibor-solution/laravel-support` `^1.1` (installed automatically)
 - ext-json
 - `guzzlehttp/guzzle` `^7.8`
 
@@ -543,7 +543,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## Upgrading
 
 3.0 renames `gosend.routes.middleware` to `gosend.routes.webhook_middleware` (a customized old key fails loudly),
-requires PHP ^8.3 and elgibor-solution/laravel-support ^1.0, and adds `gosend:install`. Webhook URL, name and body are
+requires PHP ^8.3 and elgibor-solution/laravel-support ^1.1, and adds `gosend:install`. Webhook URL, name and body are
 unchanged. Step by step for every major: [UPGRADE.md](UPGRADE.md).
 
 ---

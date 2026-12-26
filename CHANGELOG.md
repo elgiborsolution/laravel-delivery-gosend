@@ -12,7 +12,7 @@ See [UPGRADE.md](UPGRADE.md#from-2x-to-30).
   old key throws `LegacyConfigException` (HTTP, workers, `route:cache`); maintenance commands only warn. An untouched
   2.x published config keeps working.
 - `gosend.routes.prefix` is required while routes are enabled (a `routes` array without it throws the same exception).
-- Requires PHP ^8.3 and `elgibor-solution/laravel-support` ^1.0.
+- Requires PHP ^8.3 and `elgibor-solution/laravel-support` ^1.1.
 
 ### Added
 - `php artisan gosend:install [--force]`: publishes `gosend-config` idempotently and prints the next steps.

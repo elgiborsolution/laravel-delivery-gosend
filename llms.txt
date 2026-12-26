@@ -6,7 +6,7 @@
 - No permissions (only route is the token-authenticated webhook).
 - Testing: `ESolution\GoSend\Testing\GoSendFake::fake()` (Http::fake for GoSend hosts + assertions) and `GoSendWebhook::delivered($delivery)->send($this)`; `GoSendDelivery::factory()`.
 - Publish tags: `gosend-config`, `gosend-migrations` (migrations are also auto-loaded); `php artisan gosend:install` publishes the config.
-- Requires PHP ^8.3 and `elgibor-solution/laravel-support` ^1.0; the webhook keeps its provider body when `ELGIBOR_RESPONSE_ENVELOPE` is on.
+- Requires PHP ^8.3 and `elgibor-solution/laravel-support` ^1.1; the webhook keeps its provider body when `ELGIBOR_RESPONSE_ENVELOPE` is on.
 
 ## Docs
 

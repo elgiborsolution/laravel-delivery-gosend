@@ -12,7 +12,7 @@ php artisan migrate
 ```
 
 - Provider `ESolution\GoSend\Providers\GoSendServiceProvider` and facade alias `GoSend` are auto-discovered.
-- Requires `elgibor-solution/laravel-support` ^1.0 (routes via `PackageRoutes`, `LegacyConfig`, `InstallsPackage`), PHP ^8.3.
+- Requires `elgibor-solution/laravel-support` ^1.1 (routes via `PackageRoutes`, `LegacyConfig`, `InstallsPackage`), PHP ^8.3.
 - Publish tags: `gosend-config`, `gosend-migrations`. Command `gosend:install {--force}` (`src/Console/InstallCommand.php`) publishes `gosend-config` only.
 - Migrations are **auto-loaded** (`loadMigrationsFrom`); `php artisan migrate` creates `gosend_deliveries`
   without publishing; publishing is not recommended. `gosend-migrations` publishes a copy (new timestamped

@@ -14,6 +14,8 @@ class GoSendServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__ . '/../../config/gosend.php', 'gosend');
+        // Old config only warns while gosend:install runs (plus laravel-support's maintenance commands).
+        LegacyConfig::installCommand('gosend', 'gosend:install');
 
         $this->app->singleton(GoSendClientInterface::class, function ($app) {
             return new GoSendHttpClient(

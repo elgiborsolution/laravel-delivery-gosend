@@ -93,3 +93,15 @@ it('installs idempotently and overwrites with --force', function () {
         File::delete($target);
     }
 });
+
+it('only warns while its own install command runs (declared via LegacyConfig::installCommand)', function () {
+    config(['gosend.routes.middleware' => ['api', 'throttle:60,1']]);
+
+    foreach (['whatsapp:install', 'laravel-email:install', 'gosend:sync', 'migrate'] as $command) {
+        expect(fn () => bootGoSendAgain($this->app, console: true, command: $command))->toThrow(LegacyConfigException::class);
+    }
+
+    Log::spy();
+    bootGoSendAgain($this->app, console: true, command: 'gosend:install');
+    Log::shouldHaveReceived('warning')->once();
+});
