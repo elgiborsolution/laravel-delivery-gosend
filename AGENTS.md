@@ -70,10 +70,20 @@ apps exposing them over HTTP guard their own routes (README suggests `GoSend.Boo
 
 ## Testing in apps
 
-No fake yet. Use `Http::fake` for `integration-kilat-api.gojekapi.com` (staging) / `kilat-api.gojekapi.com` (production),
-or bind a mock of `GoSendClientInterface` in the container. For the webhook, post to `route('gosend.webhook')` with the
-configured token header and use `Queue::fake()` or `Event::fake([GoSendStatusUpdated::class])` (the job runs inline on the `sync` queue). The package's own tests
-(`tests/Feature`) use `Http::fake` and `Event::fake`.
+Use the shipped fakes in `ESolution\GoSend\Testing` (no network, real client code runs):
+- `GoSendFake::fake(array $overrides = []): static` — `Http::fake` stubs for the GoSend hosts in `gosend.base_urls` only
+  (`price`, `booking`, `status`, `cancel` operations; realistic bodies, booking echoes `routes[0].storeOrderId`); sets
+  `gosend.webhook.token` to a random test value, fills empty credentials, rebuilds the client singleton. Overrides merge into
+  a success body (`['status' => ['status' => 'delivered']]`, `['webhook_token' => '...']`).
+  `failNext(string $operation, int|Throwable $statusOrException = 500, array $body = [])`; assertions `assertBookingCreated(?callable)`,
+  `assertPriceEstimated(?callable)`, `assertStatusChecked(?string)`, `assertBookingCancelled(?string)`,
+  `assertSentCount(int, ?string $operation)`, `assertNothingSent()`; `webhookToken()`.
+- `GoSendWebhook::{confirmed,driverFound,pickedUp,delivered,cancelled,noDriver}(GoSendDelivery|string, array $extra = [])`,
+  `::event($delivery, $type, $status, $extra)`; `->at(DateTimeInterface|int $ms)`, `->with(array)`, `->withToken(string)`,
+  `->withoutToken()`, `->toRequest(): array{method,uri,body,headers}`, `->send($testCase): TestResponse`.
+- `GoSendDelivery::factory()` (states `delivered()`, `cancelled()`, `status()`), no Faker dependency.
+The webhook job runs inline on the `sync` queue; combine with `Event::fake([GoSendStatusUpdated::class])`.
+Example: README "Testing your app (fakes)". The package's own `tests/Feature/TestingFakesTest.php` uses them.
 
 ## Invariants (do not break)
 

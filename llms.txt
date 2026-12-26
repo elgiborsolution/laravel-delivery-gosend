@@ -4,6 +4,7 @@
 
 - Facade `GoSend` / contract `ESolution\GoSend\Contracts\GoSendClientInterface`.
 - No permissions (only route is the token-authenticated webhook).
+- Testing: `ESolution\GoSend\Testing\GoSendFake::fake()` (Http::fake for GoSend hosts + assertions) and `GoSendWebhook::delivered($delivery)->send($this)`; `GoSendDelivery::factory()`.
 - Publish tags: `gosend-config`, `gosend-migrations` (migrations are also auto-loaded).
 
 ## Docs
