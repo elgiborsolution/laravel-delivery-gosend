@@ -55,9 +55,10 @@ Run migrations:
 php artisan migrate
 ```
 
-Migrations are auto-loaded by the package, so publishing them is optional. The migration is an anonymous class and skips
-when `gosend_deliveries` already exists, so a published copy and the auto-loaded one can coexist. If you published the
-pre-2.0.3 named-class copy (`CreateGosendDeliveriesTable`), delete it or re-publish before migrating a fresh database.
+Migrations are auto-loaded by the package: you do not need to publish them, and we recommend you don't. If you do, the
+copy is safe: `up()` skips when `gosend_deliveries` exists, and `down()` only drops the table when no other copy of this
+migration is still recorded, so rolling back one copy keeps your data. If you published the pre-2.0.3 named-class copy
+(`CreateGosendDeliveriesTable`), delete it: its `down()` drops the table unconditionally.
 
 ---
 

@@ -14,8 +14,9 @@ php artisan migrate
 - Provider `ESolution\GoSend\Providers\GoSendServiceProvider` and facade alias `GoSend` are auto-discovered.
 - Publish tags: `gosend-config`, `gosend-migrations`.
 - Migrations are **auto-loaded** (`loadMigrationsFrom`); `php artisan migrate` creates `gosend_deliveries`
-  without publishing. `gosend-migrations` publishes a copy (new timestamped filename). The migration is an
-  anonymous class and `up()` skips when the table exists, so a published copy and the auto-loaded one coexist.
+  without publishing; publishing is not recommended. `gosend-migrations` publishes a copy (new timestamped
+  filename). The migration is an anonymous class; `up()` skips when the table exists and `down()` drops it only when
+  no other `*_create_gosend_deliveries_table` migration is still recorded (rollback of one copy keeps data).
 - Required env: `GOSEND_ENV` (`staging`|`production`), `GOSEND_<ENV>_CLIENT_ID`, `GOSEND_<ENV>_PASS_KEY`,
   `GOSEND_WEBHOOK_TOKEN` (webhook returns 401 for every call while empty).
 

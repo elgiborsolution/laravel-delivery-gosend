@@ -61,6 +61,13 @@ return new class extends Migration
 
     public function down(): void
     {
+        // A published copy and the auto-loaded one may both be recorded (one ran as a no-op):
+        // only the last one rolled back drops the table, so rolling back the other keeps the data.
+        $copies = preg_grep('/_create_gosend_deliveries_table$/', app('migrator')->getRepository()->getRan());
+        if (count($copies) > 1) {
+            return;
+        }
+
         Schema::dropIfExists('gosend_deliveries');
     }
 };
