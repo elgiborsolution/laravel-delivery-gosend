@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Upgrading
 - The migration is auto-loaded; publishing it is not needed or recommended.
-- Apps that published the old named-class copy (`CreateGosendDeliveriesTable`): delete it. It no longer clashes with the package, but on a fresh database it fails with "table already exists" (the package migration, dated `2025_01_01`, runs first), and its `down()` drops the table unconditionally.
+- Apps that published the old named-class copy (`CreateGosendDeliveriesTable`): delete it. It no longer clashes with the package, but on a fresh database it fails with "table already exists" (the package migration, dated `2025_01_01`, runs first), and its `down()` drops the table unconditionally. Also delete its row from the `migrations` table, otherwise the package migration counts it as another recorded copy and `migrate:reset` never drops the table.
 
 ## [2.0.2] - 2026-12-26
 
