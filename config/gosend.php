@@ -60,13 +60,16 @@ return [
     |--------------------------------------------------------------------------
     | Routes
     |--------------------------------------------------------------------------
+    |
+    | The webhook only (provider callback, registered with laravel-support's
+    | PackageRoutes::webhooks(): never enveloped). 'prefix' is required while
+    | enabled. The token check runs in the controller, whatever the middleware.
+    |
     */
     'routes' => [
         'enabled' => env('GOSEND_ROUTES_ENABLED', true),
         'prefix' => env('GOSEND_ROUTE_PREFIX', 'gosend'),
-        'middleware' => [
-            'api',
-        ],
+        'webhook_middleware' => ['api'],
     ],
 
     /*

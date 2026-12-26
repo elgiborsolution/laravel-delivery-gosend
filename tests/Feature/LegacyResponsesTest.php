@@ -38,3 +38,9 @@ it('answers the golden webhook responses byte-identically', function () {
 
     expect($actual)->toBe(json_decode(file_get_contents(GOSEND_LEGACY_FIXTURE), true, flags: JSON_THROW_ON_ERROR));
 });
+
+it('keeps the provider webhook format with the envelope on', function () {
+    config(['elgibor.responses.envelope' => true]);
+
+    expect(goldenScenario($this))->toBe(json_decode(file_get_contents(GOSEND_LEGACY_FIXTURE), true, flags: JSON_THROW_ON_ERROR));
+});

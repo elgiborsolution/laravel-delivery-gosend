@@ -2,6 +2,7 @@
 
 namespace ESolution\GoSend\Tests;
 
+use ElgiborSolution\Support\SupportServiceProvider;
 use ESolution\GoSend\Providers\GoSendServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 
@@ -9,7 +10,7 @@ abstract class TestCase extends Orchestra
 {
     protected function getPackageProviders($app): array
     {
-        return [GoSendServiceProvider::class];
+        return [SupportServiceProvider::class, GoSendServiceProvider::class];
     }
 
     protected function defineEnvironment($app): void

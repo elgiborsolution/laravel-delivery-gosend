@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-26
+
+### Breaking
+See [UPGRADE.md](UPGRADE.md#from-2x-to-30).
+- Config `gosend.routes.middleware` renamed to `gosend.routes.webhook_middleware` (same default `['api']`). A customized
+  old key throws `LegacyConfigException` (HTTP, workers, `route:cache`); maintenance commands only warn. An untouched
+  2.x published config keeps working.
+- `gosend.routes.prefix` is required while routes are enabled (a `routes` array without it throws the same exception).
+- Requires PHP ^8.3 and `elgibor-solution/laravel-support` ^1.0.
+
+### Added
+- `php artisan gosend:install [--force]`: publishes `gosend-config` idempotently and prints the next steps.
+- `UPGRADE.md`; golden tests pinning the webhook bodies (unchanged with `ELGIBOR_RESPONSE_ENVELOPE` on or off).
+- PHPStan level 5 (with baseline), README headings lint and money lint (`src/Models src/Jobs`) in CI; CI runs
+  PHP 8.3/8.4 x Laravel 12/13; Dependabot and CODEOWNERS.
+
+### Changed
+- The webhook route is registered through laravel-support's `PackageRoutes::webhooks()` (never enveloped). URL, name and
+  middleware are unchanged.
+
 ## [2.2.0] - 2026-12-26
 
 ### Added

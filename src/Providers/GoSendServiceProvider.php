@@ -2,10 +2,12 @@
 
 namespace ESolution\GoSend\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use ElgiborSolution\Support\Config\LegacyConfig;
+use ESolution\GoSend\Console\InstallCommand;
 use ESolution\GoSend\Contracts\GoSendClientInterface;
 use ESolution\GoSend\Services\GoSendHttpClient;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\ServiceProvider;
 
 class GoSendServiceProvider extends ServiceProvider
 {
@@ -25,6 +27,11 @@ class GoSendServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Removed in 3.0 (UPGRADE.md): a customized value fails loudly; maintenance commands only warn.
+        LegacyConfig::assertAbsent('elgibor-solution/laravel-delivery-gosend', 'gosend', [
+            'routes.middleware' => ['renamed to routes.webhook_middleware', ['api']],
+        ]);
+
         $this->publishes([
             __DIR__ . '/../../config/gosend.php' => config_path('gosend.php'),
         ], 'gosend-config');
@@ -36,8 +43,11 @@ class GoSendServiceProvider extends ServiceProvider
 
         $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
 
-        if (config('gosend.routes.enabled', true)) {
-            $this->loadRoutesFrom(__DIR__ . '/../../routes/api.php');
+        // PackageRoutes reads routes.enabled (false registers nothing).
+        $this->loadRoutesFrom(__DIR__ . '/../../routes/api.php');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([InstallCommand::class]);
         }
     }
 }

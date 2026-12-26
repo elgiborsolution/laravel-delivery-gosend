@@ -7,12 +7,13 @@ token-checked webhook that updates a `gosend_deliveries` table and fires `GoSend
 
 ```bash
 composer require elgibor-solution/laravel-delivery-gosend
-php artisan vendor:publish --tag=gosend-config        # optional; writes config/gosend.php
+php artisan gosend:install                            # optional; publishes config/gosend.php (--force overwrites), prints next steps
 php artisan migrate
 ```
 
 - Provider `ESolution\GoSend\Providers\GoSendServiceProvider` and facade alias `GoSend` are auto-discovered.
-- Publish tags: `gosend-config`, `gosend-migrations`.
+- Requires `elgibor-solution/laravel-support` ^1.0 (routes via `PackageRoutes`, `LegacyConfig`, `InstallsPackage`), PHP ^8.3.
+- Publish tags: `gosend-config`, `gosend-migrations`. Command `gosend:install {--force}` (`src/Console/InstallCommand.php`) publishes `gosend-config` only.
 - Migrations are **auto-loaded** (`loadMigrationsFrom`); `php artisan migrate` creates `gosend_deliveries`
   without publishing; publishing is not recommended. `gosend-migrations` publishes a copy (new timestamped
   filename). The migration is an anonymous class; `up()` skips when the table exists and `down()` drops it only when
@@ -35,7 +36,7 @@ php artisan migrate
   `raw_request` / `raw_response` / `raw_webhook` (array casts), `order_*_at`, `last_event_type`, `last_event_at`.
 - `ESolution\GoSend\Jobs\ProcessWebhook` — queued job applying a webhook payload.
 
-Routes (when `gosend.routes.enabled`; OpenAPI 3.1 spec in `docs/openapi.json`):
+Routes (`PackageRoutes::webhooks('gosend', ...)` in `routes/api.php`: registered unless `gosend.routes.enabled` is false; never enveloped, body identical with `ELGIBOR_RESPONSE_ENVELOPE` on or off; OpenAPI 3.1 spec in `docs/openapi.json`):
 
 | Method | Path | Ability | Purpose |
 |---|---|---|---|
@@ -51,7 +52,7 @@ Routes (when `gosend.routes.enabled`; OpenAPI 3.1 spec in `docs/openapi.json`):
 | `base_urls` | `staging` / `production` API base URLs. |
 | `credentials` | Per environment `client_id`, `pass_key` (sent as `Client-ID` / `Pass-Key` headers). |
 | `http` | `timeout` (s; connect timeout `min(timeout, 5)`), `retries` and `retry_sleep_ms` (GET only). |
-| `routes` | `enabled`, `prefix` (default `gosend`), `middleware` (default `['api']`). |
+| `routes` | `enabled` (`GOSEND_ROUTES_ENABLED`), `prefix` (`GOSEND_ROUTE_PREFIX`, default `gosend`, required while enabled), `webhook_middleware` (default `['api']`). Removed in 3.0: `routes.middleware` (customized value throws `LegacyConfigException` via `LegacyConfig::assertAbsent()` in `boot()`; old default `['api']` is inert). |
 | `webhook` | `token_header` (default `authorization`), `token`, `route_name`. |
 
 ## Permissions
@@ -88,6 +89,7 @@ Example: README "Testing your app (fakes)". The package's own `tests/Feature/Tes
 
 ## Invariants (do not break)
 
+- Webhook body is the provider format in both envelope modes (`tests/Feature/LegacyResponsesTest.php` + `tests/Fixtures/legacy/responses.json`, recorded from 2.2.0).
 - Webhook token check (timing-safe, fail closed on empty token) happens before any job or event.
 - Never retry non-idempotent calls (`createBooking`, `cancelBooking`); only GETs retry.
 - Webhook ordering: stale/duplicate callbacks never overwrite a newer status or fire the event twice; row lock serialises
@@ -101,7 +103,8 @@ Example: README "Testing your app (fakes)". The package's own `tests/Feature/Tes
 ## Working on this repo
 
 - `composer install`, `composer test` (Pest + Orchestra Testbench). Tests in `tests/Feature`.
-- `composer validate --strict`, `composer audit`.
+- `composer validate --strict`, `composer audit`, `composer analyse` (PHPStan level 5 + `phpstan-baseline.neon`; fix new findings instead of baselining), `vendor/bin/esol-lint readme README.md`, `vendor/bin/esol-lint money src/Models src/Jobs`.
 - `composer openapi` regenerates `docs/openapi.json` (dedoc/scramble via Testbench, `tools/openapi.php`); `composer openapi:check` fails if it is stale (CI, PHP 8.4/Laravel 13 cell). Rerun after changing routes, controllers, validation rules or models.
-- CI (`.github/workflows/ci.yml`): PHP 8.3/Laravel 12, PHP 8.4/Laravel 13.
+- CI (`.github/workflows/ci.yml`): PHP 8.3/8.4 x Laravel 12/13; openapi, PHPStan, README and money lint in the 8.4/13 cell.
+- Breaking changes: `UPGRADE.md` section per major (with diffs), CHANGELOG `### Breaking` links it.
 - CHANGELOG.md (Keep a Changelog) entry per release; SemVer; git tags without prefix (`2.0.1`).
