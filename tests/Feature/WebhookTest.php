@@ -2,6 +2,7 @@
 
 use ESolution\GoSend\Events\GoSendStatusUpdated;
 use ESolution\GoSend\Models\GoSendDelivery;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
 function webhook(array $overrides = []): array
@@ -63,5 +64,42 @@ it('treats a callback without event_date as oldest and never overrides a newer s
     $this->postJson('/gosend/webhook', $undated, $h)->assertOk();
 
     expect(GoSendDelivery::first()->status)->toBe('delivered');
+    Event::assertDispatchedTimes(GoSendStatusUpdated::class, 1);
+});
+
+it('orders callbacks correctly when the app timezone is not UTC', function () {
+    $prev = date_default_timezone_get();
+    date_default_timezone_set('Asia/Jakarta');
+    config(['app.timezone' => 'Asia/Jakarta']);
+
+    try {
+        $h = ['Authorization' => 'secret-token'];
+        $t = 1648542999000;
+        $this->postJson('/gosend/webhook', webhook(['type' => 'COMPLETED', 'status' => 'delivered', 'event_date' => $t]), $h)->assertOk();
+        // 3h older: inside the 7h UTC/WIB skew, must still be seen as older
+        $this->postJson('/gosend/webhook', webhook(['type' => 'DRIVER_FOUND', 'status' => 'confirmed', 'event_date' => $t - 3 * 3600 * 1000]), $h)->assertOk();
+
+        $d = GoSendDelivery::first();
+        expect($d->status)->toBe('delivered')
+            ->and($d->last_event_at->getTimestamp())->toBe(intdiv($t, 1000));
+        Event::assertDispatchedTimes(GoSendStatusUpdated::class, 1);
+
+        // a genuinely newer one is still applied
+        $this->postJson('/gosend/webhook', webhook(['type' => 'CANCELLED', 'status' => 'cancelled', 'event_date' => $t + 1000]), $h)->assertOk();
+        expect(GoSendDelivery::first()->status)->toBe('cancelled');
+    } finally {
+        date_default_timezone_set($prev);
+    }
+});
+
+it('reads and writes the delivery inside a transaction with the row locked', function () {
+    $levels = [];
+    GoSendDelivery::retrieved(function () use (&$levels) {
+        $levels[] = DB::transactionLevel();
+    });
+    // shortcut: SQLite compiles lockForUpdate to nothing, so only the transaction is asserted here
+    $this->postJson('/gosend/webhook', webhook(), ['Authorization' => 'secret-token'])->assertOk();
+
+    expect($levels)->not->toBeEmpty()->each->toBeGreaterThan(0);
     Event::assertDispatchedTimes(GoSendStatusUpdated::class, 1);
 });

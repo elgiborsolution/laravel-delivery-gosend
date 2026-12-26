@@ -148,7 +148,8 @@ php artisan authentication:sync-permissions GoSend.Bookings.Create GoSend.Bookin
   the received header with `hash_equals` (timing-safe) **before** dispatching any job or event.
   Use a long random token (e.g. `php artisan tinker --execute="echo Str::random(48);"`).
 - Replayed or out-of-order callbacks (an `event_date` older than the stored `last_event_at`,
-  the same event again, or a callback without `event_date` once one is stored) are ignored, so `GoSendStatusUpdated` is not fired twice for them.
+  the same event again, or a callback without `event_date` once one is stored) are ignored, so `GoSendStatusUpdated` is not fired twice for them. Each callback locks its delivery row
+  (`lockForUpdate` in a transaction), so concurrent callbacks for one order cannot interleave; the event fires after commit.
 - Credentials (`Client-ID`, `Pass-Key`) are sent as headers only and never logged by the package.
   `raw_request` / `raw_response` / `raw_webhook` columns contain customer names, phones and
   addresses: treat the table as personal data.
